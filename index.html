@@ -70,7 +70,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0)
 function toast(text) {
   $('toast').textContent = text;
   $('toast').style.display = 'block';
-  setTimeout(() => $('toast').style.display = 'none', 3500);
+  setTimeout(() => $('toast').style.display = 'none', 4500);
 }
 
 async function call(action, extra = {}) {
@@ -86,7 +86,16 @@ async function call(action, extra = {}) {
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ initData: tg.initData, action, city, ...extra })
     });
-    const data = await res.json();
+    const raw = await res.text();
+    let data;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      toast('پاسخ سرور معتبر نیست (HTTP ' + res.status + ').');
+      document.body.style.cursor = '';
+      document.querySelectorAll('button').forEach(b => b.disabled = false);
+      return;
+    }
     if (data.error) toast(data.error);
     else {
       if (!S && (!data.me || data.me.status !== 'active')) tab = 'profile';
@@ -96,7 +105,7 @@ async function call(action, extra = {}) {
       render();
     }
   } catch (e) {
-    toast('اتصال برقرار نشد. دوباره تلاش کنید.');
+    toast('اتصال برقرار نشد: ' + (e.message || 'خطای شبکه'));
   }
   document.body.style.cursor = '';
   document.querySelectorAll('button').forEach(b => b.disabled = false);
@@ -195,4 +204,3 @@ call('load');
 </script>
 </body>
 </html>
-```[cite: 1]
