@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>همسرگزینی</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef4f3;--card:#fff;--ink:#14282b;--dim:#5c7276;--tile:#0e6b70;--on:#fff;--gold:#e3a21a;--red:#a3243b;--line:#d5e2e1}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1a1c;--card:#152629;--ink:#e8f1f0;--dim:#93aaad;--tile:#2b9a9f;--on:#06191b;--red:#ef7b8f;--line:#26393d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.8 Vazirmatn,Tahoma,sans-serif;padding:16px 16px calc(90px + env(safe-area-inset-bottom))}
+h1{font-size:24px;font-weight:800;margin:4px 0 16px}
+.card{background:var(--card);border-radius:120px 120px 18px 18px;padding:20px 18px 16px;margin-bottom:16px;border:1px solid var(--line);text-align:center}
+.arch{width:72px;height:88px;margin:0 auto 8px;border-radius:40px 40px 6px 6px;background:var(--tile);color:var(--on);border-bottom:5px solid var(--gold);display:grid;place-items:center;font-size:32px;font-weight:800}
+.card h2{margin:0;font-size:19px}
+.card p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.dim{color:var(--dim);font-size:13px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:none;border-radius:12px;padding:8px 14px;cursor:pointer}
+button.main{background:var(--tile);border-color:var(--tile);color:var(--on);font-weight:800;width:100%;padding:11px}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--gold)}
+.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
+details{margin-top:8px}summary{color:var(--red);font-size:13px;cursor:pointer}details button{margin:6px 0 0 4px;font-size:13px}
+label.f{display:block;margin:14px 0 6px;font-weight:500}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips input{position:absolute;opacity:0;width:1px}
+.chips span{display:block;padding:6px 16px;border:1px solid var(--line);border-radius:99px;background:var(--card)}
+.chips input:checked+span{background:var(--tile);color:var(--on)}
+.chips input:focus-visible+span{outline:3px solid var(--gold)}
+nav{position:fixed;inset:auto 0 0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:0}nav button.on{color:var(--tile);font-weight:800;box-shadow:inset 0 3px var(--gold)}
+#toast{position:fixed;inset:12px 16px auto;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;z-index:2;white-space:pre-line}
+</style>
+</head>
+<body>
+<div id="toast" role="status"></div>
+<main id="view">در حال بارگذاری…</main>
+<nav id="nav"></nav>
+<script>
+// آدرس Web App خودتان را بگذارید
+const API = 'https://script.google.com/macros/s/XXXXXXXX/exec?api=1';
+
+const tg = window.Telegram.WebApp;
+tg.ready(); tg.expand();
+document.documentElement.dataset.theme = tg.colorScheme;
+
+let S = null, tab = 'people', city = '';
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').style.display = 'block';
+  setTimeout(() => $('toast').style.display = 'none', 3500);
+}
+
+async function call(action, extra = {}) {
+  document.body.style.cursor = 'wait';
+  document.querySelectorAll('button').forEach(b => b.disabled = true);
+  try {
+    const res = await fetch(API, { method: 'POST',
+      body: JSON.stringify({ initData: tg.initData, action, city, ...extra }) });
+    const data = await res.json();
+    if (data.error) toast(data.error);
+    else {
+      if (!S && (!data.me || data.me.status !== 'active')) tab = 'profile';
+      S = data;
+      city = data.city || city;
+      if (data.toast) toast(data.toast);
+      render();
+    }
+  } catch (e) {
+    toast('اتصال برقرار نشد. دوباره تلاش کنید.');
+  }
+  document.body.style.cursor = '';
+  document.querySelectorAll('button').forEach(b => b.disabled = false);
+}
+
+function card(p, actions) {
+  return `<article class="card">
+    <div class="arch">${esc(p.name[0])}</div>
+    <h2>${esc(p.name)}، ${esc(p.age)} ساله</h2>
+    <div class="dim">${esc(p.city)}، ${esc(p.marital)}، ازدواج ${esc(p.marriage)}</div>
+    <div class="dim">${esc(p.education)}، ${esc(p.job)}</div>
+    <p>${esc(p.about)}</p>
+    <div class="row">${actions}</div>
+    <details><summary>گزارش</summary>${S.reasons.map((r, i) =>
+      `<button data-a="report" data-code="${p.code}" data-reason="${i}">${esc(r)}</button>`).join('')}</details>
+  </article>`;
+}
+
+function people() {
+  const list = S.people.map(p => card(p, p.sent
+    ? '<button disabled>درخواست ارسال شده</button>'
+    : `<button class="main" data-a="request" data-code="${p.code}">درخواست گفتگو</button>`)).join('');
+  return `<h1>آشنایی برای ازدواج</h1>
+    <select id="city" aria-label="شهر">${S.cities.map(c =>
+      `<option ${c === city ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select><br><br>
+    ${list || '<p>فعلاً کسی مناسب شما در این شهر نیست. شهر دیگری را انتخاب کنید.</p>'}`;
+}
+
+function requests() {
+  return '<h1>درخواست‌ها</h1>' + (S.requests.map(p => card(p,
+    `<button class="main" data-a="accept" data-code="${p.code}">قبول گفتگو</button>
+     <button data-a="decline" data-code="${p.code}">رد</button>`)).join('')
+    || '<p>هنوز درخواستی نرسیده است.</p>');
+}
+
+function field(s) {
+  const v = (S.me || {})[s.key] ?? '';
+  let input;
+  if (s.key === 'city') {
+    input = `<select name="city" required><option value="">انتخاب کنید</option>${s.options.map(o =>
+      `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  } else if (s.options) {
+    const locked = s.key === 'gender' && v;
+    input = `<div class="chips">${(locked ? [v] : s.options).map(o =>
+      `<label><input type="radio" name="${s.key}" value="${esc(o)}" required ${o === v ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('')}</div>`;
+  } else if (s.key === 'about') {
+    input = `<textarea name="about" rows="4" maxlength="${s.max}" required>${esc(v)}</textarea>`;
+  } else {
+    input = `<input name="${s.key}" value="${esc(v)}" required ${s.key === 'age' ? 'inputmode="numeric" maxlength="2"' : `maxlength="${s.max}"`}>`;
+  }
+  return `<label class="f">${esc(s.label)}</label>${input}`;
+}
+
+function profile() {
+  const names = { guest: 'مهمان', pending: 'در انتظار تأیید', active: 'تأیید شده', rejected: 'رد شده، ویرایش کنید', new: 'تکمیل نشده' };
+  return `<h1>پروفایل من</h1>
+    ${S.me ? `<div class="dim">وضعیت: ${names[S.me.status]}${S.me.paused ? ' (نمایش متوقف)' : ''}</div>` : ''}
+    <form id="form">${S.steps.map(field).join('')}
+    ${S.me ? '' : `<p class="dim">${esc(S.rules)}</p><label><input type="checkbox" name="agree" required style="width:auto"> قوانین را قبول دارم و ۱۸ سال یا بیشتر دارم</label>`}
+    <br><br><button class="main">ذخیره پروفایل</button></form>`;
+}
+
+function render() {
+  const ready = S.me && S.me.status === 'active' && !S.me.paused;
+  const locked = '<h1>هنوز فعال نیست</h1><p>برای دیدن این بخش، پروفایلتان باید تأییدشده و نمایش آن فعال باشد.</p>';
+  $('view').innerHTML = tab === 'profile' ? profile() : ready ? (tab === 'people' ? people() : requests()) : locked;
+  $('nav').innerHTML = [['people', 'افراد'], ['requests', 'درخواست‌ها' + (S.requests.length ? ` (${S.requests.length})` : '')], ['profile', 'پروفایل من']]
+    .map(([k, t]) => `<button class="${k === tab ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('');
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); scrollTo(0, 0); }
+  else if (b.dataset.a) call(b.dataset.a, { code: b.dataset.code, reason: Number(b.dataset.reason) });
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'city') { city = e.target.value; call('load'); }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  call('save', { profile: Object.fromEntries(new FormData(e.target)) });
+});
+
+call('load');
+</script>
+</body>
+</html>
