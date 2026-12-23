@@ -52,16 +52,16 @@ nav b{position:absolute;top:0;right:calc(50% - 22px);background:var(--red);color
 <main id="view" aria-live="polite"><div class="skel"></div><div class="skel"></div></main>
 <nav id="nav"></nav>
 <script>
-// آدرس Web App خودتان را بگذارید
-const API = 'https://script.google.com/macros/s/XXXXXXXX/exec?api=1';
+const params = new URLSearchParams(location.search);
+const API = params.get('api') || '';
 
 const tg = window.Telegram.WebApp;
-tg.ready(); tg.expand();
+tg.ready();
+tg.expand();
 document.documentElement.dataset.theme = tg.colorScheme;
 const bg = tg.colorScheme === 'dark' ? '#0e1518' : '#f3f5f6';
-tg.setHeaderColor?.(bg); tg.setBackgroundColor?.(bg);
-const bg = tg.colorScheme === 'dark' ? '#0e1518' : '#f3f5f6';
-tg.setHeaderColor?.(bg); tg.setBackgroundColor?.(bg);
+tg.setHeaderColor?.(bg);
+tg.setBackgroundColor?.(bg);
 
 let S = null, tab = 'people', city = '';
 const $ = id => document.getElementById(id);
@@ -74,11 +74,18 @@ function toast(text) {
 }
 
 async function call(action, extra = {}) {
+  if (!API) {
+    toast('آدرس API تنظیم نشده است. setupMiniApp() را اجرا کنید.');
+    return;
+  }
   document.body.style.cursor = 'wait';
   document.querySelectorAll('button').forEach(b => b.disabled = true);
   try {
-    const res = await fetch(API, { method: 'POST',
-      body: JSON.stringify({ initData: tg.initData, action, city, ...extra }) });
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ initData: tg.initData, action, city, ...extra })
+    });
     const data = await res.json();
     if (data.error) toast(data.error);
     else {
@@ -94,9 +101,6 @@ async function call(action, extra = {}) {
   document.body.style.cursor = '';
   document.querySelectorAll('button').forEach(b => b.disabled = false);
 }
-
-const top1 = (title, sub) => `<header class="top"><h1>${title}</h1><p>${sub}</p></header>`;
-const empty = (title, text) => `<div class="empty"><h2>${title}</h2>${text}</div>`;
 
 const top1 = (title, sub) => `<header class="top"><h1>${title}</h1><p>${sub}</p></header>`;
 const empty = (title, text) => `<div class="empty"><h2>${title}</h2>${text}</div>`;
@@ -176,7 +180,6 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   tg.HapticFeedback?.impactOccurred('light');
-  tg.HapticFeedback?.impactOccurred('light');
   if (b.dataset.tab) { tab = b.dataset.tab; render(); scrollTo(0, 0); }
   else if (b.dataset.a) call(b.dataset.a, { code: b.dataset.code, reason: Number(b.dataset.reason) });
 });
@@ -192,3 +195,4 @@ call('load');
 </script>
 </body>
 </html>
+```[cite: 1]
