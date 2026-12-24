@@ -413,9 +413,7 @@ document.addEventListener('click', async e => {
     view.code[i] = n;
     render();
   } else if (d.random) {
-    const woman = S.me.gender === 'زن';
-    view.code = [6, 4, 4, 6, woman ? 2 : 4, ROLES[woman ? 'زن' : 'مرد'].length]
-      .map(n => Math.floor(Math.random() * n));
+    view.code = randomAvatar();
     render();
   } else if (d.saveav) {
     if (await call('avatar', { avatar: view.code.join('') })) closeView();
