@@ -7,43 +7,71 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f5f6;--card:#fff;--ink:#132227;--dim:#66787e;--tile:#0d5c63;--soft:#e5f0f0;--on:#fff;--gold:#c8922e;--red:#a8324a;--line:#e3e8ea}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0e1518;--card:#172125;--ink:#ecf2f3;--dim:#93a5ab;--tile:#4fb3b8;--soft:#1d3236;--on:#062023;--gold:#e0b060;--red:#f08a9d;--line:#263438}
+:root{--bg:#fff5f5;--card:#fff;--ink:#3b1c27;--dim:#8a6470;--tile:#c4405c;--rose:#dc6478;--soft:#fde7ea;--on:#fff;--gold:#d9a05b;--red:#a8233f;--line:#f5dce0;--shadow:0 10px 30px -14px #c4405c55}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1b1014;--card:#29181e;--ink:#fcedf0;--dim:#c29da6;--tile:#f0899b;--rose:#e2768a;--soft:#40232c;--on:#370c17;--gold:#e5b678;--red:#ff9fb0;--line:#432a32;--shadow:0 10px 30px -14px #000a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0 auto;max-width:520px;background:var(--bg);color:var(--ink);font:14px/1.8 Vazirmatn,Tahoma,sans-serif;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
-h1{font-size:22px;font-weight:800;margin:0}h2{font-size:17px;margin:0}
-.top{margin:4px 2px 18px}.top p{margin:2px 0 0;color:var(--dim)}
-.card,.panel,.empty{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
-.head{display:flex;gap:14px;align-items:center}
-.arch{flex:none;width:56px;height:68px;border-radius:28px 28px 10px 10px;background:linear-gradient(var(--tile),color-mix(in srgb,var(--tile) 65%,#000));color:var(--on);box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--gold);display:grid;place-items:center;font-size:24px;font-weight:800}
+body{margin:0 auto;max-width:520px;min-height:100vh;background:radial-gradient(120% 340px at 50% 0,var(--soft),transparent) no-repeat var(--bg);color:var(--ink);font:14px/1.8 Vazirmatn,Tahoma,sans-serif;padding:16px 16px calc(112px + env(safe-area-inset-bottom))}
+h1{font-size:23px;font-weight:800;margin:0;line-height:1.6}h2{font-size:17px;font-weight:800;margin:0}
+h3{font-size:14px;font-weight:800;margin:22px 6px 10px}
+.top{position:relative;overflow:hidden;margin:0 0 16px;padding:22px 20px 20px;border-radius:28px;background:linear-gradient(135deg,#b73553,#d9607a);color:#fff;box-shadow:var(--shadow)}
+.top::after{content:"";position:absolute;left:10px;bottom:-10px;width:132px;height:104px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 28'%3E%3Cg fill='none' stroke='white' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M12 20.5s-8.5-5-8.5-11.2A4.6 4.6 0 0112 6.8a4.6 4.6 0 018.5 2.5c0 6.200-8.500 11.200-8.500 11.200z'/%3E%3Cpath transform='translate(10 4)' d='M12 20.5s-8.5-5-8.5-11.2A4.6 4.6 0 0112 6.8a4.6 4.6 0 018.5 2.5c0 6.200-8.500 11.200-8.500 11.200z'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;opacity:.35;transform:rotate(-8deg)}
+.top h1,.top p{position:relative;z-index:1}.top p{margin:2px 0 0;color:#fff;font-size:13px}
+.card,.panel,.empty{background:var(--card);border-radius:26px;padding:20px;margin-bottom:14px;box-shadow:var(--shadow)}
+.head{display:flex;gap:16px;align-items:center}
+.ava{flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;background:linear-gradient(160deg,#e8929e,#b73553);color:#fff;box-shadow:0 0 0 3px var(--card),0 0 0 4.5px var(--gold);display:inline-grid;place-items:center;font-size:26px;font-weight:800;vertical-align:middle}
+.ava svg{width:100%;height:100%;display:block}
+.ava.small{width:30px;height:30px;font-size:14px;box-shadow:0 0 0 1.5px var(--gold);margin-inline-end:8px}
+.ava.big{width:160px;height:160px;font-size:60px}
+.preview{text-align:center;margin:20px 0 24px}
+.options{display:flex;flex-wrap:wrap;gap:10px}
+.options .sel{box-shadow:0 0 0 2px var(--card),0 0 0 4.5px var(--tile)}
+.options .swatch{width:38px;height:38px;padding:0;border:1px solid var(--line)}
+.me{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:18px}
 .meta{color:var(--dim);font-size:13px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
-.tags span{background:var(--soft);border-radius:8px;padding:2px 10px;font-size:12px;font-weight:500}
-.about{margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.empty{text-align:center;padding:44px 24px;color:var(--dim)}.empty h2{color:var(--ink);margin-bottom:6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.tags span{background:var(--soft);border-radius:99px;padding:3px 12px;font-size:12px;font-weight:500}
+.about{margin:14px 2px;white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{text-align:center;padding:36px 24px;color:var(--dim)}.empty h2{color:var(--ink);margin-bottom:6px}
+.empty::before{content:"";display:block;width:56px;height:56px;margin:0 auto 10px;background:var(--rose);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20.5s-8.5-5-8.5-11.2A4.6 4.6 0 0112 6.8a4.6 4.6 0 018.5 2.5c0 6.200-8.500 11.200-8.500 11.200z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20.5s-8.5-5-8.5-11.2A4.6 4.6 0 0112 6.8a4.6 4.6 0 018.5 2.5c0 6.200-8.500 11.200-8.500 11.200z'/%3E%3C/svg%3E") center/contain no-repeat}
 button,input,select,textarea{font:inherit;color:inherit}
-button{border:1px solid var(--line);background:none;border-radius:14px;padding:10px 16px;cursor:pointer;transition:transform .1s,opacity .2s}
-button:active{transform:scale(.97)}button:disabled{opacity:.5}
-button.main{background:var(--tile);border-color:var(--tile);color:var(--on);font-weight:800;width:100%;padding:12px}
+button{border:0;background:var(--soft);border-radius:99px;padding:10px 18px;font-weight:500;cursor:pointer;transition:transform .15s,opacity .2s}
+button:active{transform:scale(.96)}button:disabled{opacity:.55}
+button.main{background:linear-gradient(135deg,#b73553,#d65a74);color:#fff;font-weight:800;width:100%;padding:13px 20px;box-shadow:0 8px 18px -10px #b73553}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.row{display:flex;gap:8px}.row>*{flex:1}.row>button:not(.main):not(:only-child){flex:0 0 76px}
-details{margin-top:10px;text-align:center}summary{color:var(--dim);font-size:12px;cursor:pointer;list-style:none}
+.row{display:flex;gap:8px}.row>*{flex:1}.row>button:not(.main):not(:only-child){flex:0 0 84px}
+details{margin-top:10px;text-align:center}summary{color:var(--dim);font-size:12px;cursor:pointer;list-style:none;padding:4px}
 details button{margin:8px 0 0 4px;font-size:12px;color:var(--red)}
-label.f{display:block;margin:16px 0 6px;font-weight:500;font-size:13px;color:var(--dim)}label.f:first-child{margin-top:0}
-input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px}
-#city{background:var(--card);margin-bottom:14px}
+label.f{display:block;margin:18px 4px 8px;font-weight:800;font-size:13px}label.f:first-child{margin-top:0}
+input,select,textarea{width:100%;background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;font-size:16px}
+input:focus,select:focus,textarea:focus{border-color:var(--rose);outline:0;box-shadow:0 0 0 3px var(--soft)}
+input[type=checkbox]{accent-color:var(--tile)}
+#city{background:var(--card);margin-bottom:14px;border-radius:99px;box-shadow:var(--shadow)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips input{position:absolute;opacity:0;width:1px}
-.chips span{display:block;padding:6px 16px;border:1px solid var(--line);border-radius:99px}
-.chips input:checked+span{background:var(--soft);border-color:var(--tile);color:var(--tile);font-weight:800}
+.chips span{display:block;padding:7px 18px;border:1.5px solid var(--line);border-radius:99px}
+.chips input:checked+span{background:var(--tile);border-color:var(--tile);color:var(--on);font-weight:800}
 .chips input:focus-visible+span{outline:3px solid var(--gold)}
-nav{position:fixed;inset:auto 0 0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-nav button{flex:1;max-width:170px;border:0;color:var(--dim);font-size:12px;padding:4px;position:relative}
-nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-nav button.on{color:var(--tile);font-weight:800}
-nav b{position:absolute;top:0;right:calc(50% - 22px);background:var(--red);color:#fff;border-radius:99px;min-width:18px;font-size:11px;line-height:18px}
-#toast{position:fixed;inset:12px 16px auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;display:none;z-index:2;white-space:pre-line;box-shadow:0 8px 24px #0004}
-.skel{height:190px;border-radius:20px;background:var(--line);margin-bottom:14px;animation:p 1s infinite alternate}@keyframes p{to{opacity:.4}}
+nav{position:fixed;inset:auto 10px calc(10px + env(safe-area-inset-bottom));max-width:500px;margin:0 auto;display:flex;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);border-radius:28px;padding:8px 6px;box-shadow:0 12px 34px -12px #7a1f3666;z-index:1}
+nav button{flex:1;background:none;border-radius:20px;color:var(--dim);font-size:11px;padding:2px;position:relative}
+nav svg{display:block;margin:0 auto 1px;width:44px;height:28px;padding:3px 11px;border-radius:99px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--tile);font-weight:800}nav button.on svg{background:var(--soft)}
+nav b{position:absolute;top:-2px;right:calc(50% - 24px);background:var(--red);color:var(--card);border-radius:99px;min-width:18px;font-size:11px;line-height:18px}
+#toast{position:fixed;inset:12px 16px auto;max-width:488px;margin:0 auto;background:#4a1d2b;color:#fff;padding:12px 18px;border-radius:20px;display:none;z-index:3;white-space:pre-line;box-shadow:0 10px 28px #0004}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);margin:-16px -16px 14px;padding:12px 16px;border-radius:0 0 24px 24px;box-shadow:var(--shadow);z-index:2}
+.bar h2{flex:1 1 60%}.bar button{padding:5px 14px;font-size:12px}
+.msgs{display:flex;flex-direction:column;gap:6px;padding-bottom:8px}
+.msg{align-self:flex-end;max-width:82%;background:var(--card);border-radius:20px;border-bottom-left-radius:6px;padding:8px 14px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:none;box-shadow:0 4px 14px -8px #c4405c66}
+.msg.mine{align-self:flex-start;background:linear-gradient(135deg,#b73553,#d65a74);color:#fff;border-bottom-left-radius:20px;border-bottom-right-radius:6px}
+button.who{display:block;background:none;border-radius:6px;padding:0;color:var(--tile);font-size:12px;font-weight:800}
+.composer{position:fixed;inset:auto 0 0;max-width:520px;margin:0 auto;display:flex;gap:8px;align-items:center;background:var(--card);border-radius:26px 26px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 28px -16px #c4405c77}
+.composer input{border-radius:99px}
+.composer button.main{flex:none;width:50px;height:50px;padding:0;display:grid;place-items:center}
+.composer svg{width:22px;height:22px;fill:currentColor;transform:scaleX(-1)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.grid button{background:var(--card);border-radius:20px;padding:14px 4px;box-shadow:var(--shadow)}
+.grid button:first-child{background:var(--soft);color:var(--tile);font-weight:800}
+.panel p{margin:4px 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+a.link{color:var(--tile);font-weight:800}
+.skel{height:190px;border-radius:26px;background:var(--soft);margin-bottom:14px;animation:p 1s infinite alternate}@keyframes p{to{opacity:.45}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -55,15 +83,19 @@ nav b{position:absolute;top:0;right:calc(50% - 22px);background:var(--red);color
 const params = new URLSearchParams(location.search);
 const API = params.get('api') || '';
 
-const tg = window.Telegram.WebApp;
+// اگر فایل تلگرام بارگذاری نشود، صفحه باز هم خطا را نشان می‌دهد
+const tg = window.Telegram?.WebApp || { ready() {}, expand() {}, initData: '', colorScheme: 'light' };
 tg.ready();
 tg.expand();
 document.documentElement.dataset.theme = tg.colorScheme;
-const bg = tg.colorScheme === 'dark' ? '#0e1518' : '#f3f5f6';
+const bg = tg.colorScheme === 'dark' ? '#1b1014' : '#fff5f5';
 tg.setHeaderColor?.(bg);
 tg.setBackgroundColor?.(bg);
 
 let S = null, tab = 'people', city = '';
+let view = null; // صفحه‌ی باز روی تب‌ها: گفتگو، پروفایل یا نوشتن پیام
+let pollTimer = null, pollRun = 0;
+let from = null; // گفتگویی که بعد از «برگشت» دوباره باز می‌شود
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
@@ -73,63 +105,203 @@ function toast(text) {
   setTimeout(() => $('toast').style.display = 'none', 4500);
 }
 
-async function call(action, extra = {}) {
-  if (!API) {
-    toast('آدرس API تنظیم نشده است. setupMiniApp() را اجرا کنید.');
-    return;
-  }
-  document.body.style.cursor = 'wait';
-  document.querySelectorAll('button').forEach(b => b.disabled = true);
+// تا وقتی هنوز چیزی بارگذاری نشده، خطا روی صفحه می‌ماند
+function fail(text) {
+  if (S) return toast(text);
+  const server = API ? '…' + API.replace(/\/exec$/, '').slice(-6) : '-';
+  $('view').innerHTML = empty('بارگذاری نشد', `<p>${esc(text)}</p><p dir="ltr">server: ${esc(server)}</p>
+    <button class="main" data-retry="1">تلاش دوباره</button>`);
+}
+
+async function request(action, extra = {}) {
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), 45000);
   try {
     const res = await fetch(API, {
       method: 'POST',
+      signal: abort.signal,
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ initData: tg.initData, action, city, ...extra })
     });
     const raw = await res.text();
-    let data;
     try {
-      data = JSON.parse(raw);
+      return JSON.parse(raw);
     } catch {
-      toast('پاسخ سرور معتبر نیست (HTTP ' + res.status + ').');
-      document.body.style.cursor = '';
-      document.querySelectorAll('button').forEach(b => b.disabled = false);
-      return;
-    }
-    if (data.error) toast(data.error);
-    else {
-      if (!S && (!data.me || data.me.status !== 'active')) tab = 'profile';
-      S = data;
-      city = data.city || city;
-      if (data.toast) toast(data.toast);
-      render();
+      return { error: 'پاسخ سرور معتبر نیست (HTTP ' + res.status + ').' };
     }
   } catch (e) {
-    toast('اتصال برقرار نشد: ' + (e.message || 'خطای شبکه'));
+    return { error: e.name === 'AbortError' ? 'سرور پاسخ نداد. اینترنت یا VPN را بررسی کنید.'
+      : 'اتصال برقرار نشد: ' + (e.message || 'خطای شبکه') };
+  } finally {
+    clearTimeout(timer);
   }
+}
+
+// درخواست‌هایی که کاربر خودش می‌زند؛ تا پاسخ برسد دکمه‌ها قفل‌اند
+async function call(action, extra = {}) {
+  if (!API) return fail('آدرس API تنظیم نشده است. setupMiniApp() را اجرا کنید.');
+  document.body.style.cursor = 'wait';
+  document.querySelectorAll('button').forEach(b => b.disabled = true);
+  const data = await request(action, extra);
   document.body.style.cursor = '';
   document.querySelectorAll('button').forEach(b => b.disabled = false);
+
+  if (data.error) {
+    fail(data.error);
+    if (data.ended) closeView();
+    return false;
+  }
+  if (data.chat) showMessages(data.chat);
+  else if (data.profile) {
+    view = { type: 'profile', p: data.profile };
+    render();
+    scrollTo(0, 0);
+  } else {
+    if (!S && (!data.me || data.me.status !== 'active')) tab = 'profile';
+    S = data;
+    city = data.city || city;
+    if (data.toast) toast(data.toast);
+    render();
+  }
+  return true;
+}
+
+function openChat(room) {
+  from = null;
+  view = { type: 'chat', room, data: null };
+  render();
+  poll(++pollRun);
+}
+
+// هر ۵ ثانیه پیام‌های تازه را می‌گیرد
+async function poll(run) {
+  clearTimeout(pollTimer);
+  if (run !== pollRun || view?.type !== 'chat') return;
+  if (!document.hidden) {
+    const room = view.room;
+    const data = await request('chat', { room });
+    if (run !== pollRun || view?.room !== room) return;
+    if (data.ended) {
+      toast(data.error);
+      return closeView();
+    }
+    if (data.chat) showMessages(data.chat);
+    else if (!view.data) toast(data.error);
+  }
+  pollTimer = setTimeout(() => poll(run), 5000);
+}
+
+function closeView() {
+  if (from) return openChat(from);
+  view = null;
+  pollRun++;
+  clearTimeout(pollTimer);
+  if (S) {
+    render();
+    refresh();
+  }
+}
+
+// تازه‌سازی بی‌صدا، بدون قفل شدن دکمه‌ها
+async function refresh() {
+  if (tab === 'profile') return; // فرم در حال ویرایش پاک نشود
+  const at = city;
+  const data = await request('load');
+  if (data.error || view || tab === 'profile' || city !== at) return;
+  S = data;
+  city = data.city || city;
+  render();
+}
+
+// ---------- آواتار ----------
+const AV = {
+  bg: ['#fde0e4', '#ffe9c9', '#dff1e6', '#dceafb', '#ece1fb', '#f6a9b4'],
+  skin: ['#ffdfc4', '#f1c27d', '#d9a066', '#a86f45'],
+  color: ['#2b1b17', '#6b4226', '#b07a3f', '#8f8f94', '#b73553', '#2f5d8a']
+};
+const shape = (d, fill) => `<path d="${d}" fill="${fill}"/>`;
+
+function avatarSvg(gender, code) {
+  const [bg, skin, hair, color, extra] = [...code].map(Number);
+  const woman = gender === 'زن';
+  const c = AV.color[color], s = AV.skin[skin];
+  const fringe = 'M19 28c0-11 6-15 13-15s13 4 13 15c-6-2-10-5-12-9-3 5-8 8-14 9z';
+  // [پشت سر، روی سر]
+  const styles = woman ? [
+    [shape('M13 56c-3-22 1-46 19-46s22 24 19 46z', c), shape('M19 27c0-10 6-14 13-14s13 4 13 14c-4-6-8-8-13-8s-9 2-13 8z', c) + shape('M21 39q11 11 22 0l5 15q-16 8-32 0z', c)],
+    [shape('M15 51c-3-23 2-41 17-41s20 18 17 41z', c), shape(fringe, c)],
+    [`<circle cx="32" cy="11" r="7" fill="${c}"/>`, shape('M19 29c-1-12 6-17 13-17s14 5 13 17c-3-7-7-10-13-10s-10 3-13 10z', c)],
+    [shape('M16 42c-3-20 4-31 16-31s19 11 16 31z', c), shape(fringe, c)]
+  ] : [
+    ['', shape('M19 28c-1-13 8-17 13-17s15 4 13 17c-2-6-4-8-6-9-6 2-12 2-18 0-1 2-2 5-2 9z', c)],
+    ['', shape('M18 30c-3-15 9-20 17-19 8 0 13 7 11 19-2-7-4-10-7-12-5 5-12 7-19 7z', c)],
+    ['', [[21, 22], [25, 16], [32, 13], [39, 16], [43, 22]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="${c}"/>`).join('')],
+    ['', '']
+  ];
+  const [back, front] = styles[hair];
+  const beard = !woman && extra >= 2
+    ? shape('M19 30c0 12 6 18 13 18s13-6 13-18c-3 6-5 6-7 6-3-2-9-2-12 0-2 0-4 0-7-6z', c) : '';
+  const glasses = extra % 2
+    ? '<g fill="none" stroke="#3b1c27" stroke-width="1.3"><circle cx="26.5" cy="29" r="4.5"/><circle cx="37.5" cy="29" r="4.5"/><path d="M31 29h2"/></g>' : '';
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="${AV.bg[bg]}"/>${back}${
+    shape('M9 64c2-13 11-18 23-18s21 5 23 18z', woman && hair === 0 ? c : '#b73553')
+  }<rect x="27" y="38" width="10" height="11" rx="4" fill="${s}"/><ellipse cx="32" cy="29" rx="13" ry="15" fill="${s}"/>${beard}
+    <circle cx="26.5" cy="29" r="1.7" fill="#3b1c27"/><circle cx="37.5" cy="29" r="1.7" fill="#3b1c27"/>
+    <path d="M27.5 37q4.500 4 9 0" fill="none" stroke="#a8394f" stroke-width="1.8" stroke-linecap="round"/>${front}${glasses}</svg>`;
+}
+
+// اگر آواتار نساخته باشد، حرف اول نام نشان داده می‌شود
+const ava = (f, name, size = '') => `<span class="ava ${size}">${
+  f?.avatar ? avatarSvg(f.gender, f.avatar) : esc([...String(name || '?').replace(/^[👨👩]\s*/u, '')][0])}</span>`;
+
+function openDesigner() {
+  view = { type: 'avatar', code: [...(S.me.avatar || '00000')].map(Number) };
+  render();
+  scrollTo(0, 0);
+}
+
+function designer() {
+  const woman = S.me.gender === 'زن';
+  const v = view.code;
+  const row = (title, i, labels, colors) => `<h3>${title}</h3><div class="options">${labels.map((label, n) =>
+    `<button class="${colors ? 'swatch' : ''} ${v[i] === n ? 'sel' : ''}" data-av="${i}:${n}" aria-pressed="${v[i] === n}" ${
+      colors ? `style="background:${label}" aria-label="${title} ${n + 1}"` : ''}>${colors ? '' : label}</button>`).join('')}</div>`;
+  return `<div class="bar"><button data-back="1">‹ برگشت</button><h2>طراحی آواتار</h2></div>
+    <div class="preview">${ava({ gender: S.me.gender, avatar: v.join('') }, '', 'big')}</div>
+    <div class="panel">${row('مدل', 2, woman ? ['روسری', 'موی بلند', 'گوجه‌ای', 'موی کوتاه'] : ['کوتاه', 'فرق کج', 'فرفری', 'بدون مو'])}
+    ${row(woman && v[2] === 0 ? 'رنگ روسری' : 'رنگ مو', 3, AV.color, true)}
+    ${row('رنگ پوست', 1, AV.skin, true)}
+    ${row('زمینه', 0, AV.bg, true)}
+    ${row('جزئیات', 4, woman ? ['ساده', 'عینک'] : ['ساده', 'عینک', 'ریش', 'ریش و عینک'])}</div>
+    <div class="row"><button class="main" data-saveav="1">ذخیره آواتار</button><button data-random="1">🎲 شانسی</button></div>`;
 }
 
 const top1 = (title, sub) => `<header class="top"><h1>${title}</h1><p>${sub}</p></header>`;
 const empty = (title, text) => `<div class="empty"><h2>${title}</h2>${text}</div>`;
 
+const reportBox = code => `<details><summary>گزارش این پروفایل</summary>${S.reasons.map((r, i) =>
+  `<button data-a="report" data-code="${esc(code)}" data-reason="${i}">${esc(r)}</button>`).join('')}</details>`;
+
+const writeButton = (code, name, label) =>
+  `<button data-write="${esc(code)}" data-name="${esc(name)}">${label}</button>`;
+
 function card(p, actions) {
   return `<article class="card">
-    <div class="head"><div class="arch">${esc(p.name[0])}</div>
+    <div class="head">${ava(p, p.name)}
       <div><h2>${esc(p.name)}</h2><div class="meta">${esc(p.age)} ساله، ${esc(p.city)}</div></div></div>
     <div class="tags">${[p.marital, 'ازدواج ' + p.marriage, p.education, p.job].map(t => `<span>${esc(t)}</span>`).join('')}</div>
     <p class="about">${esc(p.about)}</p>
     <div class="row">${actions}</div>
-    <details><summary>گزارش این پروفایل</summary>${S.reasons.map((r, i) =>
-      `<button data-a="report" data-code="${p.code}" data-reason="${i}">${esc(r)}</button>`).join('')}</details>
+    ${reportBox(p.code)}
   </article>`;
 }
 
+const requestButton = p => p.sent
+  ? '<button disabled>درخواست ارسال شده</button>'
+  : `<button class="main" data-a="request" data-code="${esc(p.code)}">درخواست گفتگو</button>`;
+
 function people() {
-  const list = S.people.map(p => card(p, p.sent
-    ? '<button disabled>درخواست ارسال شده</button>'
-    : `<button class="main" data-a="request" data-code="${p.code}">درخواست گفتگو</button>`)).join('');
+  const list = S.people.map(p => card(p, requestButton(p) + writeButton(p.code, p.name, 'پیام'))).join('');
   return top1('آشنایی برای ازدواج', 'محترمانه، امن و رایگان') +
     `<select id="city" aria-label="شهر">${S.cities.map(c =>
       `<option ${c === city ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>` +
@@ -138,9 +310,76 @@ function people() {
 
 function requests() {
   return top1('درخواست‌ها', 'کسانی که مایل به گفتگو با شما هستند') + (S.requests.map(p => card(p,
-    `<button class="main" data-a="accept" data-code="${p.code}">قبول گفتگو</button>
-     <button data-a="decline" data-code="${p.code}">رد</button>`)).join('')
+    `<button class="main" data-a="accept" data-code="${esc(p.code)}">قبول گفتگو</button>
+     <button data-a="decline" data-code="${esc(p.code)}">رد</button>`)).join('')
     || empty('درخواست تازه‌ای ندارید', 'وقتی درخواستی برسد اینجا می‌بینید.'));
+}
+
+function rooms() {
+  const mine = S.me.city;
+  const cities = mine ? [mine, ...S.cities.filter(c => c !== mine)] : S.cities;
+  const ready = S.me.status === 'active' && !S.me.paused;
+  return top1('گفتگو', 'پیام شما را همه‌ی حاضران می‌بینند') +
+    `<button class="main" data-room="${esc(S.publicRoom)}">💬 گفتگوی عمومی</button><h3>گروه شهرها</h3>` +
+    (ready ? `<div class="grid">${cities.map(c => `<button data-room="${esc(c)}">${esc(c)}</button>`).join('')}</div>`
+      : empty('هنوز فعال نیست', 'برای گروه شهرها پروفایل تأییدشده و فعال لازم است.'));
+}
+
+function messages() {
+  const chat = S.partner
+    ? `<button class="main" data-room="${esc(S.privateRoom)}">🔐 گفتگوی خصوصی با ${esc(S.partner)}</button>` : '';
+  const matches = S.matches.map(m => `<div class="panel"><p>${ava(m.face, m.name, 'small')}${esc(m.name)}</p>
+    <a class="link" href="${esc(m.link)}" data-link="1">باز کردن تلگرام</a></div>`).join('');
+  const inbox = S.inbox.map(m => `<div class="panel">
+    <button class="who" data-profile="${esc(m.code)}">${ava(m.face, m.name, 'small')}${esc(m.name)}</button><p>${esc(m.text)}</p>
+    <div class="row">${writeButton(m.code, m.name, 'جواب')}<button data-a="block" data-code="${esc(m.code)}">مسدود</button></div></div>`).join('');
+  return top1('پیام‌ها', 'گفتگوی خصوصی و صندوق پیام') + chat +
+    (matches ? `<h3>تبادل آیدی شده</h3><p class="meta">${esc(S.safety)}</p>${matches}` : '') +
+    '<h3>صندوق پیام</h3>' + (inbox || empty('صندوق خالی است', 'پیام‌های دریافتی اینجا می‌آیند.'));
+}
+
+const titleHtml = (f, title) => (f ? ava(f, title, 'small') : '') + esc(title);
+
+function chatPage() {
+  const private_ = view.room === S.privateRoom;
+  const title = view.data?.title || (private_ ? S.partner : view.room);
+  const actions = private_ ? `<button data-profile="${esc(view.data?.code || '')}" ${view.data ? '' : 'hidden'} id="partner">پروفایل</button>
+    <button data-a="reveal">🤝 تبادل آیدی</button><button data-a="end">پایان</button>` : '';
+  return `<div class="bar"><button data-back="1">‹ برگشت</button><h2 id="title">${titleHtml(view.data?.face || (private_ ? S.partnerFace : null), title)}</h2>${actions}</div>
+    <div class="msgs" id="msgs">${view.data ? bubbles(view.data) : '<div class="skel"></div>'}</div>
+    <form id="say" class="composer"><input name="text" id="text" maxlength="500" autocomplete="off" placeholder="پیام..." aria-label="پیام" required>
+    <button class="main" aria-label="ارسال"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L2.5 11l7 2.5L12 21z"/></svg></button></form>`;
+}
+
+const bubbles = chat => chat.messages.map(m => `<div class="msg ${m.mine ? 'mine' : ''}">${
+  m.code && m.name ? `<button class="who" data-profile="${esc(m.code)}">${ava(m.face, m.name, 'small')}${esc(m.name)}</button>` : ''}${esc(m.text)}</div>`).join('')
+  || '<p class="meta">هنوز پیامی نیست.</p>';
+
+// فقط فهرست پیام‌ها عوض می‌شود تا متنِ در حال نوشتن پاک نشود
+function showMessages(chat) {
+  if (view?.type !== 'chat' || view.room !== chat.room) return;
+  if (JSON.stringify(view.data) === JSON.stringify(chat)) return;
+  const first = !view.data;
+  const bottom = innerHeight + scrollY >= document.body.scrollHeight - 120;
+  view.data = chat;
+  $('msgs').innerHTML = bubbles(chat);
+  $('title').innerHTML = titleHtml(chat.face, chat.title);
+  if ($('partner')) { $('partner').dataset.profile = chat.code; $('partner').hidden = false; }
+  if (first || bottom) scrollTo(0, document.body.scrollHeight);
+}
+
+function otherProfile() {
+  const p = view.p;
+  const body = p.limited
+    ? `<div class="panel"><h2>${ava(p, p.name, 'small')}${esc(p.name)}</h2><p class="meta">پروفایل کامل در دسترس نیست.</p>${reportBox(p.code)}</div>`
+    : card(p, (p.canRequest ? requestButton(p) : '') + (p.canMessage ? writeButton(p.code, p.name, 'پیام') : ''));
+  return `<div class="bar"><button data-back="1">‹ برگشت</button><h2>پروفایل</h2></div>` + body;
+}
+
+function writePage() {
+  return `<div class="bar"><button data-back="1">‹ برگشت</button><h2>پیام به ${esc(view.name)}</h2></div>
+    <form id="mail" class="panel"><textarea name="text" rows="5" maxlength="500" aria-label="متن پیام" required></textarea>
+    <p class="meta">شماره، آیدی و لینک ننویسید.</p><button class="main">ارسال پیام</button></form>`;
 }
 
 function field(s) {
@@ -164,40 +403,112 @@ function field(s) {
 function profile() {
   const names = { guest: 'مهمان', pending: 'در انتظار تأیید', active: 'تأیید شده', rejected: 'رد شده، ویرایش کنید', new: 'تکمیل نشده' };
   const sub = S.me ? 'وضعیت: ' + names[S.me.status] + (S.me.paused ? ' (نمایش متوقف)' : '') : 'چند دقیقه تا شروع آشنایی';
-  return top1('پروفایل من', sub) +
+  const mine = S.me ? `<div class="me">${ava(S.me, S.me.name)}<button data-design="1">🎨 طراحی آواتار</button></div>` : '';
+  return top1('پروفایل من', sub) + mine +
     `<form id="form"><div class="panel">${S.steps.map(field).join('')}</div>
     ${S.me ? '' : `<div class="panel"><p class="meta" style="white-space:pre-line;margin-top:0">${esc(S.rules)}</p><label><input type="checkbox" name="agree" required style="width:auto"> قوانین را قبول دارم و ۱۸ سال یا بیشتر دارم</label></div>`}
-    <button class="main">ذخیره پروفایل</button></form>`;
+    <button class="main">ذخیره پروفایل</button></form>` + (S.me ? settings() : '');
+}
+
+function settings() {
+  const pause = S.me.status === 'active'
+    ? `<button class="main" data-a="pause">${S.me.paused ? '▶️ نمایش دوباره پروفایل' : '⏸ توقف نمایش پروفایل'}</button>` : '';
+  return `<h3>تنظیمات</h3><div class="panel">${pause}
+    <details><summary>📜 قوانین و امنیت</summary><p>${esc(S.rules)}\n\n${esc(S.safety)}</p></details>
+    <details><summary>🗑 حذف حساب</summary><button data-a="delete">بله، حساب و اطلاعاتم حذف شود</button></details></div>`;
 }
 
 const ICONS = {
   people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.8a3.5 3.5 0 010 6.4M18 14.5a6.5 6.5 0 013.5 5.5"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  messages: '<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>',
   requests: '<path d="M12 20s-8-4.7-8-10.5A4.5 4.5 0 0112 7a4.5 4.5 0 018 2.5C20 15.3 12 20 12 20z"/>',
   profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>'
 };
 
-function render() {
-  const ready = S.me && S.me.status === 'active' && !S.me.paused;
-  const locked = empty('این بخش هنوز فعال نیست', 'پروفایلتان باید تأییدشده و نمایش آن فعال باشد.');
-  $('view').innerHTML = tab === 'profile' ? profile() : ready ? (tab === 'people' ? people() : requests()) : locked;
-  $('nav').innerHTML = [['people', 'افراد'], ['requests', 'درخواست‌ها'], ['profile', 'پروفایل من']]
-    .map(([k, t]) => `<button class="${k === tab ? 'on' : ''}" data-tab="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${t}${
-      k === 'requests' && S.requests.length ? `<b>${S.requests.length}</b>` : ''}</button>`).join('');
+const TABS = [['people', 'افراد'], ['chat', 'گفتگو'], ['requests', 'درخواست‌ها'], ['messages', 'پیام‌ها'], ['profile', 'من']];
+
+function tabPage() {
+  if (tab === 'profile') return profile();
+  if (!S.me || S.me.status === 'new') return empty('اول پروفایل بسازید', 'از تب «من» پروفایلتان را کامل کنید.');
+  if (tab === 'chat') return rooms();
+  if (tab === 'messages') return messages();
+  const ready = S.me.status === 'active' && !S.me.paused;
+  if (!ready) return empty('این بخش هنوز فعال نیست', 'پروفایلتان باید تأییدشده و نمایش آن فعال باشد.');
+  return tab === 'people' ? people() : requests();
 }
 
-document.addEventListener('click', e => {
+function render() {
+  // اگر گفتگوی خصوصی تمام شده باشد صفحه‌اش بسته می‌شود
+  if (view?.type === 'chat' && view.room === S.privateRoom && !S.partner) {
+    view = null;
+    pollRun++;
+  }
+  const draft = $('text')?.value;
+  $('view').innerHTML = !view ? tabPage()
+    : view.type === 'chat' ? chatPage() : view.type === 'profile' ? otherProfile()
+    : view.type === 'avatar' ? designer() : writePage();
+  if (draft && $('text')) $('text').value = draft;
+  $('nav').style.display = view ? 'none' : 'flex';
+  view ? tg.BackButton?.show() : tg.BackButton?.hide();
+  $('nav').innerHTML = TABS.map(([k, t]) => `<button class="${k === tab ? 'on' : ''}" data-tab="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${t}${
+    k === 'requests' && S.requests.length ? `<b>${S.requests.length}</b>` : ''}</button>`).join('');
+}
+
+tg.BackButton?.onClick(closeView);
+
+document.addEventListener('click', async e => {
+  const link = e.target.closest('[data-link]');
+  if (link && tg.openTelegramLink) {
+    e.preventDefault();
+    return tg.openTelegramLink(link.getAttribute('href'));
+  }
   const b = e.target.closest('button');
   if (!b) return;
   tg.HapticFeedback?.impactOccurred('light');
-  if (b.dataset.tab) { tab = b.dataset.tab; render(); scrollTo(0, 0); }
-  else if (b.dataset.a) call(b.dataset.a, { code: b.dataset.code, reason: Number(b.dataset.reason) });
+  const d = b.dataset;
+  if (d.retry) { $('view').innerHTML = '<div class="skel"></div>'; call('load'); }
+  else if (d.back) closeView();
+  else if (d.design) openDesigner();
+  else if (d.av) {
+    const [i, n] = d.av.split(':').map(Number);
+    view.code[i] = n;
+    render();
+  } else if (d.random) {
+    view.code = [6, 4, 4, 6, S.me.gender === 'زن' ? 2 : 4].map(n => Math.floor(Math.random() * n));
+    render();
+  } else if (d.saveav) {
+    if (await call('avatar', { avatar: view.code.join('') })) closeView();
+  }
+  else if (d.room) openChat(d.room);
+  else if (d.write) { if (view?.type === 'chat') from = view.room; view = { type: 'write', code: d.write, name: d.name }; render(); scrollTo(0, 0); }
+  else if (d.profile) { if (view?.type === 'chat') from = view.room; call('profile', { code: d.profile }); }
+  else if (d.tab) { tab = d.tab; render(); scrollTo(0, 0); refresh(); }
+  else if (d.a) {
+    const wasProfile = view?.type === 'profile';
+    const ok = await call(d.a, { code: d.code, reason: Number(d.reason) });
+    if (ok && wasProfile) closeView();
+    if (ok && d.a === 'accept' && S.partner) { tab = 'messages'; openChat(S.privateRoom); }
+    if (ok && d.a === 'reveal' && !S.partner) { tab = 'messages'; render(); }
+    if (ok && d.a === 'delete') { tab = 'profile'; render(); }
+  }
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'city') { city = e.target.value; call('load'); }
 });
-document.addEventListener('submit', e => {
+document.addEventListener('submit', async e => {
   e.preventDefault();
-  call('save', { profile: Object.fromEntries(new FormData(e.target)) });
+  const form = e.target;
+  const data = Object.fromEntries(new FormData(form));
+  if (form.id === 'say') {
+    if (await call('say', { room: view.room, text: data.text })) {
+      if ($('text')?.value === data.text) form.reset();
+      $('text')?.focus();
+      scrollTo(0, document.body.scrollHeight);
+    }
+  } else if (form.id === 'mail') {
+    if (await call('mail', { code: view.code, text: data.text })) closeView();
+  } else call('save', { profile: data });
 });
 
 call('load');
