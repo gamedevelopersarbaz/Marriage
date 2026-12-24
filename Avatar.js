@@ -11,7 +11,6 @@ const AV_NAMES = {
     'زن': ['روسری', 'موی بلند', 'گوجه‌ای', 'موی کوتاه', 'دم‌اسبی', 'فرفری', 'بافته', 'مقنعه', 'شال', 'چادر'],
     'مرد': ['کوتاه', 'فرق کج', 'فرفری', 'بدون مو', 'سیخ‌سیخی', 'بالازده', 'موی بلند', 'گوجه‌ای', 'چتری', 'کم‌پشت']
   },
-  extra: { 'زن': ['ساده', 'عینک'], 'مرد': ['ساده', 'عینک', 'ریش', 'ریش و عینک'] },
   eyes: ['ساده', 'خندان', 'درشت', 'چشمک', 'مژه‌دار'],
   mouth: ['لبخند', 'خنده', 'آرام', 'متعجب', 'شیطون'],
   top: ['ساده', 'یقه هفت', 'کراوات', 'راه‌راه'],
@@ -115,10 +114,19 @@ function avatarSvg(gender, code) {
 const ava = (f, name, size = '') => `<span class="ava ${size}">${
   f?.avatar ? avatarSvg(f.gender, f.avatar) : esc([...String(name || '?').replace(/^[👨👩]\s*/u, '')][0])}</span>`;
 
+// رقم ۵ کد: ۱ = عینک، ۲ = ریش. عینک در دسته‌ی اکسسوری (گزینه‌ی ۶) انتخاب می‌شود
+function setAccessory(v, n) {
+  v[4] = (v[4] & 2) | (n === 6 ? 1 : 0);
+  v[9] = n === 6 ? 0 : n;
+}
+
 function randomAvatar() {
-  return [AV.bg.length, AV.skin.length, 10, AV.color.length, S.me.gender === 'زن' ? 2 : 4,
-    AV_NAMES.eyes.length, AV_NAMES.mouth.length, AV.cloth.length, AV_NAMES.top.length, 6]
+  const v = [AV.bg.length, AV.skin.length, 10, AV.color.length, 1,
+    AV_NAMES.eyes.length, AV_NAMES.mouth.length, AV.cloth.length, AV_NAMES.top.length, 1]
     .map(n => Math.floor(Math.random() * n));
+  if (S.me.gender !== 'زن' && Math.random() < .5) v[4] = 2;
+  setAccessory(v, Math.floor(Math.random() * 7));
+  return v;
 }
 
 function openDesigner() {
@@ -130,9 +138,16 @@ function openDesigner() {
 function designer() {
   const g = S.me.gender === 'زن' ? 'زن' : 'مرد';
   const v = view.code;
+  // خانه‌های ۱۰ و ۱۱ موقتی‌اند: انتخاب اکسسوری و ریش
+  if (v[10] !== undefined) setAccessory(v, v[10]);
+  if (v[11] !== undefined) v[4] = (v[4] & 1) | (v[11] * 2);
+  v.length = 10;
+  const picked = [...v];
+  picked[10] = v[4] & 1 ? 6 : v[9];
+  picked[11] = v[4] >> 1;
   const covered = g === 'زن' && COVERED.includes(v[2]);
   const row = (title, i, labels, colors) => `<h3>${title}</h3><div class="options">${labels.map((label, n) =>
-    `<button class="${colors ? 'swatch' : ''} ${v[i] === n ? 'sel' : ''}" data-av="${i}:${n}" aria-pressed="${v[i] === n}" ${
+    `<button class="${colors ? 'swatch' : ''} ${picked[i] === n ? 'sel' : ''}" data-av="${i}:${n}" aria-pressed="${picked[i] === n}" ${
       colors ? `style="background:${label}" aria-label="${title} ${n + 1}"` : ''}>${colors ? '' : label}</button>`).join('')}</div>`;
   return `<div class="bar"><button data-back="1">‹ برگشت</button><h2>طراحی آواتار</h2></div>
     <div class="preview" style="position:sticky;top:64px;z-index:1;background:var(--bg);border-radius:28px;padding:8px;margin-top:0">${ava({ gender: g, avatar: v.join('') }, '', 'big')}</div>
@@ -141,8 +156,8 @@ function designer() {
     ${row('رنگ پوست', 1, AV.skin, true)}
     ${row('چشم', 5, AV_NAMES.eyes)}
     ${row('دهان', 6, AV_NAMES.mouth)}
-    ${row('جزئیات', 4, AV_NAMES.extra[g])}
-    ${row('اکسسوری', 9, AV_NAMES.acc[g])}
+    ${row('اکسسوری', 10, [...AV_NAMES.acc[g], 'عینک'])}
+    ${g === 'مرد' ? row('ریش', 11, ['بدون ریش', 'ریش‌دار']) : ''}
     ${covered ? '' : row('مدل لباس', 8, AV_NAMES.top)}
     ${row('رنگ لباس و کلاه', 7, AV.cloth, true)}
     ${row('زمینه', 0, AV.bg, true)}</div>
