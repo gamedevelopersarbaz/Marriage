@@ -1,161 +1,150 @@
 // ---------- آواتار ----------
+// ترتیب کد: زمینه، پوست، مدل، رنگ مو، جزئیات، چشم، دهان، رنگ لباس، مدل لباس، اکسسوری
 const AV = {
-  bg: ['#fbd3da', '#ffe1b8', '#cfeedd', '#cfe2fa', '#e3d6fa', '#f6a9b4'],
-  skin: ['#ffdfc4', '#f1c27d', '#d9a066', '#a86f45'],
-  color: ['#2b1b17', '#6b4226', '#b07a3f', '#8f8f94', '#b73553', '#2f5d8a']
+  bg: ['#fde0e4', '#ffe9c9', '#dff1e6', '#dceafb', '#ece1fb', '#f6a9b4', '#fff3b0', '#c9ece8', '#e8e4de', '#3d3552'],
+  skin: ['#ffdfc4', '#f1c27d', '#d9a066', '#a86f45', '#ffe8d6', '#7d4f32'],
+  color: ['#2b1b17', '#6b4226', '#b07a3f', '#8f8f94', '#b73553', '#2f5d8a', '#e3bd6a', '#a04a24', '#2f7d62', '#6d4fa0'],
+  cloth: ['#b73553', '#2f5d8a', '#2f7d62', '#e0993b', '#6d4fa0', '#33303a', '#d9d4cc', '#e0708a']
 };
-const CLOTH = ['#8c2f49', '#8a5a36', '#2f6f5e', '#33557f', '#5b458a', '#3d2b38'];
-const ROLES = {
-  'مرد': ['ساده', 'دانشجو', 'مهندس', 'پزشک', 'رسمی'],
-  'زن': ['ساده', 'دانشجو', 'مهندس', 'پزشک', 'چادری']
+const AV_NAMES = {
+  style: {
+    'زن': ['روسری', 'موی بلند', 'گوجه‌ای', 'موی کوتاه', 'دم‌اسبی', 'فرفری', 'بافته', 'مقنعه', 'شال', 'چادر'],
+    'مرد': ['کوتاه', 'فرق کج', 'فرفری', 'بدون مو', 'سیخ‌سیخی', 'بالازده', 'موی بلند', 'گوجه‌ای', 'چتری', 'کم‌پشت']
+  },
+  extra: { 'زن': ['ساده', 'عینک'], 'مرد': ['ساده', 'عینک', 'ریش', 'ریش و عینک'] },
+  eyes: ['ساده', 'خندان', 'درشت', 'چشمک', 'مژه‌دار'],
+  mouth: ['لبخند', 'خنده', 'آرام', 'متعجب', 'شیطون'],
+  top: ['ساده', 'یقه هفت', 'کراوات', 'راه‌راه'],
+  acc: {
+    'زن': ['بدون', 'گوشواره', 'تاج گل', 'پاپیون', 'عینک آفتابی', 'هدفون'],
+    'مرد': ['بدون', 'سبیل', 'کلاه لبه‌دار', 'کلاه بافت', 'عینک آفتابی', 'هدفون']
+  }
 };
-let avSeq = 0; // شناسه‌ی یکتا برای گرادیان‌های هر آواتار
+const COVERED = [0, 7, 9]; // پوشش‌هایی که لباس زیرشان دیده نمی‌شود
 
-// amt مثبت روشن‌تر، منفی تیره‌تر
-const tone = (hex, amt) => '#' + [1, 3, 5].map(i => {
-  const n = parseInt(hex.slice(i, i + 2), 16);
-  return Math.round(n + ((amt > 0 ? 255 : 0) - n) * Math.abs(amt)).toString(16).padStart(2, '0');
-}).join('');
-const shape = (d, fill, more = '') => `<path d="${d}" fill="${fill}" ${more}/>`;
-const line = (d, color, width, opacity = 1) =>
-  `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" opacity="${opacity}"/>`;
-const dot = (x, y, r, fill, opacity = 1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" opacity="${opacity}"/>`;
+const shape = (d, fill) => `<path d="${d}" fill="${fill}"/>`;
+const stroke = (d, color, w = 1.8) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
+const dot = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
+const dots = (list, r, fill) => list.map(([x, y]) => dot(x, y, r, fill)).join('');
 
 function avatarSvg(gender, code) {
-  const [bg, skin, hair, color, extra, job = 0] = [...code].map(Number);
+  const [bg, skin, hair, color, extra, eyes = 0, mouth = 0, cloth = 0, top = 0, acc = 0] = [...code].map(Number);
   const woman = gender === 'زن';
-  const role = ROLES[woman ? 'زن' : 'مرد'][job] || 'ساده';
-  const hijab = woman && hair === 0;
-  const c = AV.color[color], s = AV.skin[skin], cloth = CLOTH[bg];
-  const id = 'av' + ++avSeq;
-  const url = k => `url(#${id}${k})`;
-  const grad = (k, a, b) => `<linearGradient id="${id}${k}" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
-  const defs = `<defs>${grad('b', tone(AV.bg[bg], .55), tone(AV.bg[bg], -.12))}${grad('s', tone(s, .14), tone(s, -.08))}${
-    grad('h', tone(c, .2), tone(c, -.3))}${grad('c', tone(cloth, .15), tone(cloth, -.3))}</defs>`;
-  const shade = tone(s, -.24), shine = tone(c, .4), H = url('h');
+  const g = woman ? 'زن' : 'مرد';
+  const c = AV.color[color], s = AV.skin[skin], k = AV.cloth[cloth];
+  const covered = woman && COVERED.includes(hair);
+  const ink = '#3b1c27';
+  const fringe = 'M19 28c0-11 6-15 13-15s13 4 13 15c-6-2-10-5-12-9-3 5-8 8-14 9z';
+  const cap = 'M19 29c-1-12 6-17 13-17s14 5 13 17c-3-7-7-10-13-10s-10 3-13 10z';
+  const short = 'M19 28c-1-13 8-17 13-17s15 4 13 17c-2-6-4-8-6-9-6 2-12 2-18 0-1 2-2 5-2 9z';
+  const hood = col => `<path fill-rule="evenodd" fill="${col}" d="M32 11c-12 0-17 8-17 20 0 14 4 22 17 25 13-3 17-11 17-25 0-12-5-20-17-20zm0 6c8 0 12 5 12 13 0 9-5 15-12 15s-12-6-12-15c0-8 4-13 12-13z"/>`;
 
-  // مو و روسری
-  let back = '', front = '';
-  if (hijab) {
-    back = shape('M64 15C40 15 31 35 31 58c0 22-5 40-17 56 14 10 32 14 50 14s36-4 50-14c-12-16-17-34-17-56 0-23-9-43-33-43z', H);
-    const opening = 'c13 0 22 10 22 25 0 16-11 29-22 31-11-2-22-15-22-31 0-15 9-25 22-25z';
-    front = shape('M64 18C42 18 33 36 33 58c0 22 10 38 31 43 21-5 31-21 31-43 0-22-9-40-31-40zm0 15' + opening, H, 'fill-rule="evenodd"')
-      + line('M64 33' + opening, shine, 1.6, .7)
-      + line('M40 45q5-17 22-21', shine, 2.5, .45)
-      + (role === 'دانشجو' ? shape('M40 82q24 30 48 0l10 28q-34 18-68 0z', H)
-        : shape('M38 82c8 14 32 22 54 2-2 22-14 34-34 40C46 112 38 98 38 82z', H) + line('M44 94q16 14 40 1', shine, 1.5, .5));
-  } else if (woman) {
-    const [behind, over] = [
-      null,
-      ['M64 17C36 17 32 43 34 66c1 18-4 32-11 42 16 9 30 3 33-7h16c3 10 17 16 33 7-7-10-12-24-11-42 2-23-2-49-30-49z',
-        'M39 62C33 33 48 22 66 23c19 0 29 15 23 39-2-11-5-17-11-23-8 7-22 9-36 6-2 4-3 9-3 17zM40 60c-2 20-2 38-12 50 10 4 20 0 22-10-6-10-8-24-6-36zM88 60c2 20 2 38 12 50-10 4-20 0-22-10 6-10 8-24 6-36z'],
-      ['', 'M39 60c-5-25 6-36 25-36s30 11 25 36c-3-13-7-19-13-23-7 4-17 4-24 0-6 4-10 10-13 23z'],
-      ['M64 19C37 19 33 44 34 65c0 12-4 19 3 24 7 3 13-2 13-10h28c0 8 6 13 13 10 7-5 3-12 3-24 1-21-3-46-30-46z',
-        'M39 58c-3-25 9-35 25-35 18 0 29 12 25 35-3-10-7-16-14-19-8 8-22 10-33 8z']
-    ][hair];
-    if (behind) back = shape(behind, H);
-    if (hair === 2) back = dot(64, 19, 14, H) + line('M56 15q7-6 15-2', shine, 2, .6);
-    front = shape(over, H) + line('M48 31q10-7 24-4', shine, 2.5, .55);
-    if (hair === 2) front += line('M53 27q11-5 22 0', '#d9a05b', 3) + dot(40, 69, 2.8, '#e5b04f') + dot(88, 69, 2.8, '#e5b04f');
-  } else if (hair === 0) {
-    front = shape('M39 57c-5-24 7-36 26-35 18 0 28 12 24 35-2-9-3-14-7-18-11 4-25 3-36-1-4 5-5 11-7 19z', H)
-      + line('M50 30q13-6 28 1', shine, 2, .55);
-  } else if (hair === 1) {
-    front = shape('M39 59c-6-28 10-41 30-37 17 2 26 17 20 37-2-11-4-17-9-21-11 3-23 0-29-8-2 7-6 12-10 15-1 4-2 8-2 14z', H)
-      + line('M51 30q4-6 12-7M66 29q10 2 16 8', shine, 2, .55);
-  } else if (hair === 2) {
-    front = [[39, 48], [42, 37], [50, 28], [61, 24], [73, 24], [82, 30], [87, 39], [89, 48], [55, 34], [68, 32], [77, 37]]
-      .map(([x, y]) => dot(x, y, 8.5, H) + line(`M${x - 4} ${y - 2}q3-5 8-3`, shine, 1.4, .5)).join('');
-  } else front = line('M50 36q9-8 22-5', '#fff', 3, .45);
+  // [پشت سر، روی سر]
+  const styles = woman ? [
+    [shape('M13 56c-3-22 1-46 19-46s22 24 19 46z', c), shape('M19 27c0-10 6-14 13-14s13 4 13 14c-4-6-8-8-13-8s-9 2-13 8z', c) + shape('M21 39q11 11 22 0l5 15q-16 8-32 0z', c)],
+    [shape('M15 51c-3-23 2-41 17-41s20 18 17 41z', c), shape(fringe, c)],
+    [dot(32, 11, 7, c), shape(cap, c)],
+    [shape('M16 42c-3-20 4-31 16-31s19 11 16 31z', c), shape(fringe, c)],
+    [shape('M41 15c16 1 17 20 11 35-3-9-8-15-11-21z', c), shape(cap, c) + dot(44, 17, 2.5, '#e0708a')],
+    [dots([[18, 22], [16, 32], [18, 42], [46, 22], [48, 32], [46, 42], [23, 14], [32, 11], [41, 14]], 7, c), dots([[22, 19], [28, 15], [36, 15], [42, 19]], 5, c)],
+    [dots([[18, 33], [16, 41], [16, 49], [46, 33], [48, 41], [48, 49]], 4.6, c) + dots([[16, 55], [48, 55]], 2.5, '#e0708a'), shape(fringe, c)],
+    [shape('M14 58c-2-24 0-48 18-48s20 24 18 48z', c), hood(c)],
+    [shape('M13 52c-2-24 2-42 19-42s21 18 19 42z', c), shape(fringe, '#4a2c20') + shape('M19 33c-6-17 3-24 13-24s19 7 13 24c-2-12-5-17-13-19-8 2-11 7-13 19z', c) + shape('M18 36q4 14 23 12l7 10q-18 6-28-6z', c)],
+    [shape('M7 64c3-14 5-20 6-34C14 16 22 8 32 8s18 8 19 22c1 14 3 20 6 34z', '#2a2433'), hood('#2a2433') + stroke('M20 31c0-9 5-14 12-14s12 5 12 14', c, 2.2)]
+  ] : [
+    ['', shape(short, c)],
+    ['', shape('M18 30c-3-15 9-20 17-19 8 0 13 7 11 19-2-7-4-10-7-12-5 5-12 7-19 7z', c)],
+    ['', dots([[21, 22], [25, 16], [32, 13], [39, 16], [43, 22]], 6, c)],
+    ['', ''],
+    ['', shape('M19 28l-2-13 7 4 1-10 6 6 4-9 3 10 8-5-2 9 6 2-5 8c-6-8-20-8-26-2z', c)],
+    ['', shape('M19 28c-3-14 4-19 12-18 4-7 18-5 13 3 3 3 3 8 1 15-2-7-4-9-7-10-6 4-13 2-17 3z', c)],
+    [shape('M16 46c-3-22 2-35 16-35s19 13 16 35z', c), shape(cap, c)],
+    [dot(32, 10, 5, c), shape(short, c)],
+    ['', shape('M19 30c-3-15 5-20 13-20s16 5 13 20l-3-8-4 2-3-3-4 3-4-3-3 3-3-1z', c)],
+    ['', shape('M19 31c-1-6 0-11 4-14-1 4-1 8-1 10zM45 31c1-6 0-11-4-14 1 4 1 8 1 10z', c) + stroke('M28 16q4-4 9-2', c, 1)]
+  ];
+  const [back, front] = styles[hair] || styles[0];
 
-  // تنه و لباس
-  const neck = shape('M55 74h18v18q-9 9-18 0z', url('s')) + shape('M55 78q9 14 18 0v6q-9 10-18 0z', shade, 'opacity=".4"');
-  let outfit = '';
+  const clothes = covered ? '' : [
+    '',
+    shape('M26 47l6 9 6-9z', s),
+    shape('M25 47l7 12 7-12z', '#fff') + shape('M30.5 49h3l1 10-2.500 3-2.500-3z', ink),
+    stroke('M14 57h36M11 62h42', '#ffffff88', 2)
+  ][top];
 
-  // صورت
-  const ears = !woman || hair === 2 && role !== 'چادری'
-    ? dot(40, 61, 6, url('s')) + dot(88, 61, 6, url('s')) + line('M39 58q-3 3 0 6M89 58q3 3 0 6', shade, 1.2) : '';
-  const face = shape(woman ? 'M41 53c0-18 10-24 23-24s23 6 23 24c0 20-12 35-23 35S41 73 41 53z'
-    : 'M40 52c0-18 10-24 24-24s24 6 24 24v9c0 13-10 27-24 27S40 74 40 61z', url('s'));
-  const cheeks = dot(49, 70, 5.5, '#e5606f', woman ? .22 : .1) + dot(79, 70, 5.5, '#e5606f', woman ? .22 : .1);
-  const eyes = [53, 75].map(x => shape(`M${x - 6} 59q6-6 12 0q-6 5-12 0z`, '#fff') + dot(x, 58.8, 3, '#3b231c')
-    + dot(x + 1.1, 57.8, 1, '#fff') + line(`M${x - 6.5} 59q6.5-6.5 13 0`, '#2b1b17', woman ? 1.8 : 1.4)).join('')
-    + (woman ? line('M46.5 59l-3-2.5M81.5 59l3-2.5', '#2b1b17', 1.5) : '')
-    + line('M45 51q7-5 15-1M68 50q8-4 15 1', hijab ? '#3a241c' : tone(c, -.2), woman ? 1.8 : 3);
-  const nose = line('M65 61l-2 8q1 3 5 1', shade, 1.7);
+  const beard = !woman && extra >= 2
+    ? shape('M19 30c0 12 6 18 13 18s13-6 13-18c-3 6-5 6-7 6-3-2-9-2-12 0-2 0-4 0-7-6z', c) + `<ellipse cx="32" cy="38" rx="7" ry="3.6" fill="${s}"/>` : '';
 
-  const beard = !woman && (extra >= 2);
-  const mouth = woman
-    ? shape('M56 76q4-4 8-1.5q4-2.5 8 1.5q-8 2-16 0z', '#b8435a') + shape('M56 76q8 2 16 0q-8 10-16 0z', '#d4667a')
-    : (beard ? shape('M40 60c0 21 10 34 24 34s24-13 24-34c-2 8-4 11-8 12-5-4-11-4-16-2-5-2-11-2-16 2-4-1-6-4-8-12z', H)
-      + shape('M52 76q5-7 12-3q7-4 12 3q-6 2-12 0q-6 2-12 0z', tone(c, -.15)) : '')
-      + line('M57 78q7 5 14 0', beard ? '#e39a94' : '#a04e4c', 2.2);
+  const eye = x => dot(x, 29, 1.7, ink);
+  const arc = x => stroke(`M${x - 2.5} 30q2.500-3 5 0`, ink, 1.5);
+  const face = [
+    eye(26.5) + eye(37.5),
+    arc(26.5) + arc(37.5),
+    dots([[26.5, 29], [37.5, 29]], 3.2, '#fff') + dots([[26.5, 29.3], [37.5, 29.3]], 2, ink),
+    eye(26.5) + arc(37.5),
+    eye(26.5) + eye(37.5) + stroke('M24.500 28l-2.500-2M39.500 28l2.500-2', ink, 1.2)
+  ][eyes] + [
+    stroke('M27.500 37q4.500 4 9 0', '#a8394f'),
+    shape('M27 36q5 9 10 0z', '#8a2638'),
+    stroke('M28.500 38h7', '#a8394f'),
+    dot(32, 38, 2.2, '#8a2638'),
+    stroke('M28 38.500q5 1.500 9-2.500', '#a8394f')
+  ][mouth];
 
   const glasses = extra % 2
-    ? '<g fill="#fff" fill-opacity=".14" stroke="#33202a" stroke-width="2"><rect x="43" y="51" width="19" height="15" rx="6.5"/><rect x="66" y="51" width="19" height="15" rx="6.5"/></g>'
-      + line('M62 56q2-2 4 0M43 56l-4-2M85 56l4-2', '#33202a', 2) + line('M47 57l4-3M70 57l4-3', '#fff', 1.5, .8)
-    : '';
+    ? `<g fill="none" stroke="${ink}" stroke-width="1.3"><circle cx="26.5" cy="29" r="4.5"/><circle cx="37.5" cy="29" r="4.5"/><path d="M31 29h2"/></g>` : '';
 
-  // شغل و پوشش
-  let top = '', torso = url('c');
-  const lapels = 'M49 95l13 29-12-3-9-21zM79 95l-13 29 12-3 9-21z';
-  if (role === 'ساده') {
-    if (!woman) outfit = shape('M55 91l9 10-10 7-6-13zM73 91l-9 10 10 7 6-13z', tone(cloth, .4))
-      + line('M64 101v29', tone(cloth, -.4), 1.5) + dot(64, 109, 1.8, '#fff') + dot(64, 119, 1.8, '#fff');
-    else if (!hijab) outfit = shape('M51 94q13 18 26 0l-5-4H56z', url('s'))
-      + line('M54 96q10 13 20 0', '#e5b04f', 1.2) + dot(64, 104, 2.4, '#e5b04f');
-  } else if (role === 'رسمی') {
-    outfit = shape('M50 95l14 27 14-27-6-4H56z', '#fff') + shape('M61 99h6l-1 5 3 16-5 8-5-8 3-16z', '#b73553')
-      + shape('M56 89l8 10-10 8-5-13zM72 89l-8 10 10 8 5-13z', '#e9ebf2') + shape(lapels, tone(cloth, -.4));
-  } else if (role === 'دانشجو') {
-    outfit = line('M49 94q15 20 30 0', tone(cloth, .35), 6) + line('M58 105v13M70 105v13', '#fff', 1.8);
-    top = line('M33 100q7 12 6 30M95 100q-7 12-6 30', '#3b2f3f', 7); // بند کوله
-  } else if (role === 'مهندس') {
-    const vest = shape('M34 101l20-8 8 37H30zM94 101l-20-8-8 37h32z', '#f28c28') + line('M32 117h28M68 117h28', '#fdf3b4', 4);
-    if (hijab) top = vest; else outfit = vest;
-    if (woman && hair === 2) back = '';
-    top += shape('M38 40c0-18 11-28 26-28s26 10 26 28z', '#f6c026') + line('M64 14v22', '#e0a81a', 5)
-      + shape('M35 38h58a3 3 0 010 6H35a3 3 0 010-6z', '#e0a81a'); // کلاه ایمنی
-  } else if (role === 'پزشک') {
-    torso = '#f4f6fa';
-    outfit = shape('M51 93l13 27 13-27z', '#7fb8d8') + shape(lapels, '#dbe1ec');
-    top = line('M50 95q-4 20 10 26M78 95q6 14-2 22', '#3c4654', 3) + dot(61, 121, 5, '#9aa6b8') + dot(61, 121, 2, '#eef1f6');
-  } else if (role === 'چادری') {
-    back = shape('M64 12C36 12 30 36 30 58c0 30-12 52-22 72h112c-10-20-22-42-22-72 0-22-6-46-34-46z', '#1f1b26');
-    front = shape('M42 70c3 13 12 19 22 19s19-6 22-19c2 12 0 26-6 34H48c-6-8-8-22-6-34z', H)
-      + shape('M64 15C42 15 32 34 32 58c0 28-6 50-16 72h34c-2-22-8-36-8-72 0-16 9-25 22-25s22 9 22 25c0 36-6 50-8 72h34c-10-22-16-44-16-72 0-24-10-43-32-43z', '#262130')
-      + line('M42 58c0-15 9-25 22-25s22 10 22 25', c, 3) + line('M28 104q8-24 8-48M100 104q-8-24-8-48', '#4b4459', 2);
-  }
+  const extraItem = {
+    'سبیل': shape('M25.500 36q3-4 6.500-1.500q3.500-2.500 6.500 1.500q-3 1.500-6.500 0q-3.500 1.500-6.500 0z', c),
+    'کلاه لبه‌دار': shape('M19 22c0-17 26-17 26 0z', k) + shape('M19 20h31a2.500 2.500 0 010 5H19z', k) + stroke('M20 20.500h30', '#0004', 1.2),
+    'کلاه بافت': shape('M18 23C16 3 48 3 46 23z', k) + shape('M17 19h30v6H17z', k) + shape('M17 19h30v6H17z', '#0003') + dot(32, 8, 3.5, '#fff'),
+    'گوشواره': covered ? '' : dots([[19, 37], [45, 37]], 2, '#e5b04f'),
+    'تاج گل': dots([[21, 17], [32, 11], [43, 17]], 3.5, '#e0708a') + dots([[26, 13], [38, 13]], 3.5, '#fff') + dots([[21, 17], [26, 13], [32, 11], [38, 13], [43, 17]], 1.2, '#f2c14e'),
+    'پاپیون': shape('M42 15l-9-5v10zM42 15l9-5v10z', '#e5b04f') + dot(42, 15, 2.2, '#b73553'),
+    'عینک آفتابی': shape('M21 26h10v4q-1 4-5 4t-5-4zM33 26h10v4q-1 4-5 4t-5-4z', '#1f1b26') + stroke('M31 27h2', '#1f1b26', 1.5),
+    'هدفون': stroke('M17 30C15 4 49 4 47 30', '#33303a', 3) + shape('M14 26h6v12h-6zM44 26h6v12h-6z', k)
+  }[AV_NAMES.acc[g][acc]] || '';
 
-  return `<svg viewBox="0 0 128 128" aria-hidden="true">${defs}<rect width="128" height="128" fill="${url('b')}"/>${
-    dot(64, 56, 48, '#fff', .28)}${back}${shape('M12 130c2-24 22-36 52-36s50 12 52 36z', torso)}${
-    neck}${outfit}${ears}${face}${cheeks}${eyes}${nose}${mouth}${front}${top}${glasses}</svg>`;
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="${AV.bg[bg]}"/>${back}${
+    shape('M9 64c2-13 11-18 23-18s21 5 23 18z', covered ? (hair === 9 ? '#2a2433' : c) : k)
+  }<rect x="27" y="38" width="10" height="11" rx="4" fill="${s}"/>${clothes}<ellipse cx="32" cy="29" rx="13" ry="15" fill="${s}"/>${
+    beard}${face}${front}${glasses}${extraItem}</svg>`;
 }
 
 // اگر آواتار نساخته باشد، حرف اول نام نشان داده می‌شود
 const ava = (f, name, size = '') => `<span class="ava ${size}">${
   f?.avatar ? avatarSvg(f.gender, f.avatar) : esc([...String(name || '?').replace(/^[👨👩]\s*/u, '')][0])}</span>`;
 
+function randomAvatar() {
+  return [AV.bg.length, AV.skin.length, 10, AV.color.length, S.me.gender === 'زن' ? 2 : 4,
+    AV_NAMES.eyes.length, AV_NAMES.mouth.length, AV.cloth.length, AV_NAMES.top.length, 6]
+    .map(n => Math.floor(Math.random() * n));
+}
+
 function openDesigner() {
-  view = { type: 'avatar', code: [...(S.me.avatar || '00000')].map(Number) };
+  view = { type: 'avatar', code: [...(S.me.avatar || '00000').padEnd(10, '0')].map(Number) };
   render();
   scrollTo(0, 0);
 }
 
 function designer() {
-  const woman = S.me.gender === 'زن';
+  const g = S.me.gender === 'زن' ? 'زن' : 'مرد';
   const v = view.code;
-  if (!v[5]) v.length = 5; // «ساده» همان کد ۵ رقمی می‌ماند
+  const covered = g === 'زن' && COVERED.includes(v[2]);
   const row = (title, i, labels, colors) => `<h3>${title}</h3><div class="options">${labels.map((label, n) =>
-    `<button class="${colors ? 'swatch' : ''} ${(v[i] || 0) === n ? 'sel' : ''}" data-av="${i}:${n}" aria-pressed="${(v[i] || 0) === n}" ${
+    `<button class="${colors ? 'swatch' : ''} ${v[i] === n ? 'sel' : ''}" data-av="${i}:${n}" aria-pressed="${v[i] === n}" ${
       colors ? `style="background:${label}" aria-label="${title} ${n + 1}"` : ''}>${colors ? '' : label}</button>`).join('')}</div>`;
   return `<div class="bar"><button data-back="1">‹ برگشت</button><h2>طراحی آواتار</h2></div>
-    <div class="preview">${ava({ gender: S.me.gender, avatar: v.join('') }, '', 'big')}</div>
-    <div class="panel">${row('مدل', 2, woman ? ['روسری', 'موی بلند', 'گوجه‌ای', 'موی کوتاه'] : ['کوتاه', 'فرق کج', 'فرفری', 'بدون مو'])}
-    ${row('شغل و پوشش', 5, ROLES[woman ? 'زن' : 'مرد'])}
-    ${row(woman && v[2] === 0 ? 'رنگ روسری' : 'رنگ مو', 3, AV.color, true)}
+    <div class="preview" style="position:sticky;top:64px;z-index:1;background:var(--bg);border-radius:28px;padding:8px;margin-top:0">${ava({ gender: g, avatar: v.join('') }, '', 'big')}</div>
+    <div class="panel">${row(g === 'زن' ? 'مو و پوشش' : 'مدل مو', 2, AV_NAMES.style[g])}
+    ${row(covered ? 'رنگ پوشش' : 'رنگ مو', 3, AV.color, true)}
     ${row('رنگ پوست', 1, AV.skin, true)}
-    ${row('زمینه', 0, AV.bg, true)}
-    ${row('جزئیات', 4, woman ? ['ساده', 'عینک'] : ['ساده', 'عینک', 'ریش', 'ریش و عینک'])}</div>
+    ${row('چشم', 5, AV_NAMES.eyes)}
+    ${row('دهان', 6, AV_NAMES.mouth)}
+    ${row('جزئیات', 4, AV_NAMES.extra[g])}
+    ${row('اکسسوری', 9, AV_NAMES.acc[g])}
+    ${covered ? '' : row('مدل لباس', 8, AV_NAMES.top)}
+    ${row('رنگ لباس و کلاه', 7, AV.cloth, true)}
+    ${row('زمینه', 0, AV.bg, true)}</div>
     <div class="row"><button class="main" data-saveav="1">ذخیره آواتار</button><button data-random="1">🎲 شانسی</button></div>`;
 }
